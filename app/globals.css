@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { min-height: 100dvh; }
+  * { border-color: var(--border-subtle); }
+  ::selection { background: var(--yellow-200); color: var(--navy-900); }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator,
+  .dark input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+}
+
+@layer utilities {
+  .num { font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; }
+  .scrollbar-thin { scrollbar-width: thin; }
+}
+
+/* Toasts: white surface with a 4px semantic left bar (design system) */
+[data-sonner-toast] {
+  border-left-width: 4px !important;
+  border-left-color: var(--info-base) !important;
+  font-family: var(--font-body) !important;
+}
+[data-sonner-toast][data-type="success"] { border-left-color: var(--success-base) !important; }
+[data-sonner-toast][data-type="error"] { border-left-color: var(--danger-base) !important; }
+[data-sonner-toast][data-type="warning"] { border-left-color: var(--warning-base) !important; }
+
+/* Recharts text uses the numeric font */
+.recharts-text, .recharts-cartesian-axis-tick-value { font-family: var(--font-numeric); fill: var(--chart-axis); font-size: 12px; }
+.recharts-tooltip-wrapper { outline: none; }

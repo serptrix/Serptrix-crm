@@ -1,0 +1,479 @@
+/* ==========================================================================
+   SERPTRIX CRM — Design tokens
+   "Digital Growth, Engineered."
+   Brand colors are exact and must not be altered:
+   Navy #09105F · Navy hover #0D1470 · Navy active #1B2380 · Yellow #FBBC03
+   White #FFFFFF · Off-white #F4F6FB · Ink #101742 · Muted #667089
+   Border #7F82AA (20–50%) / #09105F (8–20%) · Deep dark #070B18
+
+   Fonts (Google Fonts):
+   @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Schibsted+Grotesk:wght@500;600;700;800&display=swap');
+   ========================================================================== */
+
+:root {
+  /* ---------- 1. Primitive scales ---------- */
+
+  /* Navy — 700/800/900 are the exact brand values */
+  --navy-50:  #F1F2F7;
+  --navy-100: #E1E2EE;
+  --navy-200: #C4C6DE;
+  --navy-300: #9B9EC7;
+  --navy-400: #6D72AE;
+  --navy-500: #444B97;
+  --navy-600: #2D358A;
+  --navy-700: #1B2380; /* brand: navy active */
+  --navy-800: #0D1470; /* brand: navy hover */
+  --navy-900: #09105F; /* brand: PRIMARY NAVY */
+  --navy-950: #060A3E;
+
+  /* Yellow — 400 is the exact brand accent */
+  --yellow-50:  #FFFAEB;
+  --yellow-100: #FEF2CD;
+  --yellow-200: #FDE49A;
+  --yellow-300: #FCD154;
+  --yellow-400: #FBBC03; /* brand: ACCENT YELLOW */
+  --yellow-500: #E2A903;
+  --yellow-600: #BC8D02;
+  --yellow-700: #926D02;
+  --yellow-800: #6C5101;
+  --yellow-900: #4B3801;
+  --yellow-950: #2D2201;
+
+  /* Neutral — grey tinted toward navy */
+  --gray-50:  #F4F6FB; /* brand: off-white background */
+  --gray-100: #E3E6ED;
+  --gray-200: #D1D5DF;
+  --gray-300: #B8BECB;
+  --gray-400: #939BAD;
+  --gray-500: #667089; /* brand: muted text */
+  --gray-600: #515A77;
+  --gray-700: #3B4466;
+  --gray-800: #262D54;
+  --gray-900: #101742; /* brand: ink text */
+  --gray-950: #070B18; /* brand: deep dark */
+
+  --white: #FFFFFF;
+
+  /* Semantic primitives
+     -base   = icons, dots, borders, chart marks (non-text, ≥3:1 on white)
+     -strong = solid fills that carry WHITE text (≥4.5:1)
+     -soft   = tinted backgrounds;  -text = text on -soft or on white */
+  --success-base: #0E8A5F;  --success-strong: #0B6B4A;  --success-soft: #E7F6EF;  --success-text: #0B6B4A;
+  --warning-base: #E8590C;  --warning-strong: #B5440A;  --warning-soft: #FFF1E6;  --warning-text: #B5440A;
+  --danger-base:  #D92D20;  --danger-strong:  #D92D20;  --danger-soft:  #FDECEA;  --danger-text:  #B42318;
+  --info-base:    #1570EF;  --info-strong:    #1570EF;  --info-soft:    #EAF2FE;  --info-text:    #175CD3;
+  --teal-base:    #0E6A7A;  --teal-soft:      #E6F6F8;  --teal-text:    #0E6A7A;
+
+  /* ---------- 2. Semantic tokens (light) ---------- */
+  --bg:                 #F4F6FB;
+  --surface:            #FFFFFF;
+  --surface-muted:      #F4F6FB; /* zebra rows, wells inside white cards */
+  --surface-raised:     #FFFFFF;
+  --surface-inverse:    #09105F;
+
+  --text:               #101742;
+  --text-muted:         #667089;
+  --text-subtle:        #939BAD; /* placeholders & disabled ONLY (2.79:1, WCAG-exempt) */
+  --text-inverse:       #FFFFFF;
+  --heading:            #09105F;
+  --link:               #1B2380;
+
+  --border:             rgba(127, 130, 170, 0.32); /* #7F82AA @ 32% */
+  --border-strong:      rgba(127, 130, 170, 0.50); /* #7F82AA @ 50% — inputs */
+  --border-subtle:      rgba(9, 16, 95, 0.08);     /* #09105F @ 8%  — dividers */
+  --border-navy:        rgba(9, 16, 95, 0.20);     /* #09105F @ 20% — selected */
+
+  --primary:            #09105F;
+  --primary-hover:      #0D1470;
+  --primary-active:     #1B2380;
+  --primary-foreground: #FFFFFF;
+
+  --accent:             #FBBC03;
+  --accent-hover:       #E2A903;
+  --accent-active:      #BC8D02;
+  --accent-foreground:  #09105F; /* NEVER white on yellow */
+  --accent-soft:        #FEF2CD;
+
+  --secondary:          #FFFFFF;
+  --secondary-hover:    #F1F2F7;
+  --secondary-foreground: #09105F;
+
+  --ghost-hover:        rgba(9, 16, 95, 0.06);
+
+  --destructive:        #D92D20;
+  --destructive-hover:  #B42318;
+  --destructive-foreground: #FFFFFF;
+
+  --ring:               #FBBC03;            /* focus ring: yellow ... */
+  --ring-offset:        #09105F;            /* ...on a 2px navy inner ring so it reads on white */
+  --focus-shadow:       0 0 0 2px #FFFFFF, 0 0 0 4px #09105F, 0 0 0 6px #FBBC03;
+
+  --input-bg:           #FFFFFF;
+  --input-border:       rgba(127, 130, 170, 0.50);
+  --input-border-hover: rgba(9, 16, 95, 0.35);
+  --input-border-focus: #09105F;
+
+  /* Sidebar */
+  --sidebar-bg:          #09105F;
+  --sidebar-text:        #FFFFFF;
+  --sidebar-text-muted:  #C4C6DE;
+  --sidebar-hover-bg:    #0D1470;
+  --sidebar-active-bg:   #1B2380;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-indicator:   #FBBC03;
+  --sidebar-border:      rgba(255, 255, 255, 0.08);
+
+  /* Top bar */
+  --topbar-bg:          #FFFFFF;
+  --topbar-border:      rgba(9, 16, 95, 0.08);
+
+  /* Skeleton */
+  --skeleton-base:      #E3E6ED;
+  --skeleton-shine:     #F4F6FB;
+
+  /* Lead stage pills: bg / text  (all ≥4.5:1) */
+  --stage-new-bg:         #EAF2FE; --stage-new-text:         #175CD3; --stage-new-dot:         #1570EF;
+  --stage-contacted-bg:   #F1F2F7; --stage-contacted-text:   #1B2380; --stage-contacted-dot:   #444B97;
+  --stage-qualified-bg:   #E6F6F8; --stage-qualified-text:   #0E6A7A; --stage-qualified-dot:   #0E6A7A;
+  --stage-proposal-bg:    #FEF2CD; --stage-proposal-text:    #6C5101; --stage-proposal-dot:    #FBBC03;
+  --stage-negotiation-bg: #FFF1E6; --stage-negotiation-text: #B5440A; --stage-negotiation-dot: #E8590C;
+  --stage-won-bg:         #E7F6EF; --stage-won-text:         #0B6B4A; --stage-won-dot:         #0E8A5F;
+  --stage-lost-bg:        #E3E6ED; --stage-lost-text:        #3B4466; --stage-lost-dot:        #939BAD;
+
+  /* Data-viz series (light). Yellow needs a 1px #BC8D02 stroke or a direct label on white. */
+  --chart-1: #09105F; /* navy */
+  --chart-2: #FBBC03; /* yellow */
+  --chart-3: #1570EF; /* blue */
+  --chart-4: #0E8A5F; /* green */
+  --chart-5: #E8590C; /* orange */
+  --chart-6: #6D72AE; /* navy-400 */
+  --chart-7: #0E6A7A; /* teal */
+  --chart-8: #D92D20; /* red — only when the series means "loss" */
+  --chart-grid: rgba(9, 16, 95, 0.08);
+  --chart-axis: #667089;
+  --chart-yellow-stroke: #BC8D02;
+
+  /* ---------- 3. Typography ---------- */
+  --font-heading: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body:    'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --numeric-features: 'tnum' 1, 'lnum' 1;
+
+  /*            size / line-height / weight / tracking */
+  --type-display-size: 3rem;      --type-display-lh: 3.5rem;  --type-display-weight: 800; --type-display-tracking: -0.02em;
+  --type-h1-size:      2.25rem;   --type-h1-lh:      2.75rem; --type-h1-weight:      700; --type-h1-tracking:      -0.02em;
+  --type-h2-size:      1.75rem;   --type-h2-lh:      2.25rem; --type-h2-weight:      700; --type-h2-tracking:      -0.015em;
+  --type-h3-size:      1.375rem;  --type-h3-lh:      1.875rem;--type-h3-weight:      600; --type-h3-tracking:      -0.01em;
+  --type-h4-size:      1.125rem;  --type-h4-lh:      1.625rem;--type-h4-weight:      600; --type-h4-tracking:      -0.005em;
+  --type-body-lg-size: 1.0625rem; --type-body-lg-lh: 1.75rem; --type-body-lg-weight: 400; --type-body-lg-tracking: 0;
+  --type-body-size:    0.9375rem; --type-body-lh:    1.5rem;  --type-body-weight:    400; --type-body-tracking:    0;
+  --type-ui-size:      0.875rem;  --type-ui-lh:      1.25rem; --type-ui-weight:      500; --type-ui-tracking:      0;
+  --type-small-size:   0.8125rem; --type-small-lh:   1.125rem;--type-small-weight:   400; --type-small-tracking:   0.005em;
+  --type-label-size:   0.6875rem; --type-label-lh:   1rem;    --type-label-weight:   600; --type-label-tracking:   0.08em; /* UPPERCASE */
+  --type-kpi-size:     2rem;      --type-kpi-lh:     2.5rem;  --type-kpi-weight:     800; --type-kpi-tracking:     -0.02em;
+  --type-kpi-sm-size:  1.25rem;   --type-kpi-sm-lh:  1.75rem; --type-kpi-sm-weight:  700; --type-kpi-sm-tracking:  -0.01em;
+
+  /* ---------- 4. Spacing (4px base) ---------- */
+  --space-0: 0;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Radius */
+  --radius-sm: 6px;    /* badges, checkboxes, small chips */
+  --radius-md: 8px;    /* buttons, inputs, selects */
+  --radius-lg: 12px;   /* cards, dropdowns, toasts */
+  --radius-xl: 16px;   /* modals, large panels */
+  --radius-full: 9999px; /* pills, avatars, toggles */
+
+  /* Shadows — navy-tinted (#09105F / #101742) */
+  --shadow-xs:    0 1px 2px rgba(9, 16, 95, 0.06);
+  --shadow-sm:    0 1px 3px rgba(9, 16, 95, 0.08), 0 1px 2px rgba(9, 16, 95, 0.04);
+  --shadow-md:    0 4px 12px -2px rgba(9, 16, 95, 0.10), 0 2px 4px -2px rgba(9, 16, 95, 0.06);
+  --shadow-lg:    0 12px 24px -6px rgba(9, 16, 95, 0.14), 0 4px 8px -4px rgba(9, 16, 95, 0.06);
+  --shadow-xl:    0 24px 48px -12px rgba(16, 23, 66, 0.24);
+  --shadow-accent: 0 6px 16px -4px rgba(251, 188, 3, 0.45);
+
+  /* Z-index */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;     /* sticky table headers */
+  --z-sidebar: 200;
+  --z-topbar: 300;
+  --z-dropdown: 1000;
+  --z-overlay: 1100;   /* modal backdrop */
+  --z-modal: 1200;
+  --z-popover: 1300;
+  --z-toast: 1400;
+  --z-tooltip: 1500;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
+
+  /* ---------- 5. Bridge to the existing shadcn-style variables (HSL channels) ---------- */
+  --background:             223 47% 97.1%;  /* #F4F6FB */
+  --foreground:             232 61% 16.1%;  /* #101742 */
+  --card:                   0 0% 100%;
+  --card-foreground:        232 61% 16.1%;
+  --popover:                0 0% 100%;
+  --popover-foreground:     232 61% 16.1%;
+  --primary-hsl:            235 83% 20.4%;  /* #09105F */
+  --primary-foreground-hsl: 0 0% 100%;
+  --secondary-hsl:          230 27% 95.7%;  /* #F1F2F7 */
+  --secondary-foreground-hsl: 235 83% 20.4%;
+  --muted:                  223 47% 97.1%;
+  --muted-foreground:       223 15% 46.9%;  /* #667089 */
+  --accent-hsl:             45 98% 49.8%;   /* #FBBC03 */
+  --accent-foreground-hsl:  235 83% 20.4%;
+  --destructive-hsl:        4 74% 48.8%;    /* #D92D20 */
+  --input:                  223 18% 84.7%;  /* #D1D5DF */
+  --ring-hsl:               45 98% 49.8%;
+}
+
+/* ==========================================================================
+   Dark mode — base #070B18, navy surfaces, yellow accent
+   ========================================================================== */
+.dark,
+[data-theme='dark'] {
+  --bg:                 #070B18;
+  --surface:            #0E1430;
+  --surface-muted:      #151C3F;
+  --surface-raised:     #151C3F;
+  --surface-inverse:    #F4F6FB;
+
+  --text:               #F4F6FB;
+  --text-muted:         #A3A9C7;
+  --text-subtle:        #6D72AE;  /* placeholders & disabled only */
+  --text-inverse:       #09105F;
+  --heading:            #FFFFFF;
+  --link:               #9B9EC7;
+
+  --border:             rgba(127, 130, 170, 0.24);
+  --border-strong:      rgba(127, 130, 170, 0.40);
+  --border-subtle:      rgba(127, 130, 170, 0.14);
+  --border-navy:        rgba(155, 158, 199, 0.35);
+
+  /* Navy-on-navy disappears, so the primary button inverts to light navy with navy text */
+  --primary:            #C4C6DE;
+  --primary-hover:      #E1E2EE;
+  --primary-active:     #9B9EC7;
+  --primary-foreground: #09105F;
+
+  --accent:             #FBBC03;
+  --accent-hover:       #FCD154;
+  --accent-active:      #E2A903;
+  --accent-foreground:  #09105F;
+  --accent-soft:        rgba(251, 188, 3, 0.14);
+
+  --secondary:          #151C3F;
+  --secondary-hover:    #1B2350;
+  --secondary-foreground: #F4F6FB;
+
+  --ghost-hover:        rgba(244, 246, 251, 0.06);
+
+  --destructive:        #D92D20;
+  --destructive-hover:  #F04438;
+  --destructive-foreground: #FFFFFF;
+
+  --ring:               #FBBC03;
+  --ring-offset:        #070B18;
+  --focus-shadow:       0 0 0 2px #070B18, 0 0 0 4px #FBBC03;
+
+  --input-bg:           #0E1430;
+  --input-border:       rgba(127, 130, 170, 0.40);
+  --input-border-hover: rgba(155, 158, 199, 0.60);
+  --input-border-focus: #FBBC03;
+
+  --sidebar-bg:          #09105F;
+  --sidebar-text:        #FFFFFF;
+  --sidebar-text-muted:  #C4C6DE;
+  --sidebar-hover-bg:    #0D1470;
+  --sidebar-active-bg:   #1B2380;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-indicator:   #FBBC03;
+  --sidebar-border:      rgba(255, 255, 255, 0.08);
+
+  --topbar-bg:          #0E1430;
+  --topbar-border:      rgba(127, 130, 170, 0.14);
+
+  --skeleton-base:      #151C3F;
+  --skeleton-shine:     #1F2750;
+
+  --success-text: #3CCB8F; --success-soft: rgba(14, 138, 95, 0.18);
+  --warning-text: #FF8A4C; --warning-soft: rgba(232, 89, 12, 0.18);
+  --danger-text:  #F97066; --danger-soft:  rgba(217, 45, 32, 0.18);
+  --info-text:    #53A3FF; --info-soft:    rgba(21, 112, 239, 0.18);
+  --teal-text:    #3FC1D3; --teal-soft:    rgba(14, 106, 122, 0.24);
+
+  --stage-new-bg:         rgba(21, 112, 239, 0.18);  --stage-new-text:         #53A3FF;
+  --stage-contacted-bg:   rgba(155, 158, 199, 0.16); --stage-contacted-text:   #C4C6DE;
+  --stage-qualified-bg:   rgba(14, 106, 122, 0.24);  --stage-qualified-text:   #3FC1D3;
+  --stage-proposal-bg:    rgba(251, 188, 3, 0.14);   --stage-proposal-text:    #FCD154;
+  --stage-negotiation-bg: rgba(232, 89, 12, 0.18);   --stage-negotiation-text: #FF8A4C;
+  --stage-won-bg:         rgba(14, 138, 95, 0.18);   --stage-won-text:         #3CCB8F;
+  --stage-lost-bg:        rgba(127, 130, 170, 0.16); --stage-lost-text:        #A3A9C7;
+
+  --chart-1: #FBBC03;
+  --chart-2: #9B9EC7;
+  --chart-3: #53A3FF;
+  --chart-4: #3CCB8F;
+  --chart-5: #FF8A4C;
+  --chart-6: #3FC1D3;
+  --chart-7: #C4C6DE;
+  --chart-8: #F97066;
+  --chart-grid: rgba(127, 130, 170, 0.16);
+  --chart-axis: #A3A9C7;
+
+  --shadow-xs:  0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md:  0 4px 12px -2px rgba(0, 0, 0, 0.45);
+  --shadow-lg:  0 12px 24px -6px rgba(0, 0, 0, 0.55);
+  --shadow-xl:  0 24px 48px -12px rgba(0, 0, 0, 0.65);
+
+  --background:             226 55% 6.1%;   /* #070B18 */
+  --foreground:             223 47% 97.1%;
+  --card:                   229 55% 12.2%;  /* #0E1430 */
+  --card-foreground:        223 47% 97.1%;
+  --popover:                230 50% 16.5%;  /* #151C3F */
+  --popover-foreground:     223 47% 97.1%;
+  --primary-hsl:            235 28% 82%;    /* #C4C6DE */
+  --primary-foreground-hsl: 235 83% 20.4%;
+  --secondary-hsl:          230 50% 16.5%;
+  --secondary-foreground-hsl: 223 47% 97.1%;
+  --muted:                  230 50% 16.5%;
+  --muted-foreground:       230 24% 71%;    /* #A3A9C7 */
+  --input:                  231 38% 23.9%;  /* #262D54 */
+}
+
+/* ==========================================================================
+   Base + component reference styles (plain CSS, framework-agnostic)
+   ========================================================================== */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, .sx-display { font-family: var(--font-heading); color: var(--heading); }
+.sx-display { font-size: var(--type-display-size); line-height: var(--type-display-lh); font-weight: var(--type-display-weight); letter-spacing: var(--type-display-tracking); }
+h1 { font-size: var(--type-h1-size); line-height: var(--type-h1-lh); font-weight: var(--type-h1-weight); letter-spacing: var(--type-h1-tracking); }
+h2 { font-size: var(--type-h2-size); line-height: var(--type-h2-lh); font-weight: var(--type-h2-weight); letter-spacing: var(--type-h2-tracking); }
+h3 { font-size: var(--type-h3-size); line-height: var(--type-h3-lh); font-weight: var(--type-h3-weight); letter-spacing: var(--type-h3-tracking); }
+h4 { font-size: var(--type-h4-size); line-height: var(--type-h4-lh); font-weight: var(--type-h4-weight); letter-spacing: var(--type-h4-tracking); }
+.sx-label { font-size: var(--type-label-size); line-height: var(--type-label-lh); font-weight: var(--type-label-weight); letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--text-muted); }
+.sx-num, .sx-kpi { font-family: var(--font-numeric); font-feature-settings: var(--numeric-features); font-variant-numeric: tabular-nums lining-nums; }
+.sx-kpi { font-size: var(--type-kpi-size); line-height: var(--type-kpi-lh); font-weight: var(--type-kpi-weight); letter-spacing: var(--type-kpi-tracking); color: var(--heading); }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: var(--focus-shadow); }
+
+/* Buttons */
+.sx-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-md); font: 600 var(--type-ui-size)/var(--type-ui-lh) var(--font-body); border: 1px solid transparent; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.sx-btn--sm { height: 32px; padding: 0 var(--space-3); }
+.sx-btn--lg { height: 48px; padding: 0 var(--space-6); font-size: var(--type-body-size); }
+.sx-btn--primary { background: var(--primary); color: var(--primary-foreground); }
+.sx-btn--primary:hover { background: var(--primary-hover); }
+.sx-btn--primary:active { background: var(--primary-active); }
+.sx-btn--accent { background: var(--accent); color: var(--accent-foreground); }
+.sx-btn--accent:hover { background: var(--accent-hover); box-shadow: var(--shadow-accent); }
+.sx-btn--accent:active { background: var(--accent-active); }
+.sx-btn--secondary { background: var(--secondary); color: var(--secondary-foreground); border-color: var(--border-strong); }
+.sx-btn--secondary:hover { background: var(--secondary-hover); border-color: var(--border-navy); }
+.sx-btn--ghost { background: transparent; color: var(--secondary-foreground); }
+.sx-btn--ghost:hover { background: var(--ghost-hover); }
+.sx-btn--destructive { background: var(--destructive); color: var(--destructive-foreground); }
+.sx-btn--destructive:hover { background: var(--destructive-hover); }
+.sx-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+/* Inputs & selects */
+.sx-input, .sx-select { height: 40px; width: 100%; padding: 0 var(--space-3); background: var(--input-bg); color: var(--text); border: 1px solid var(--input-border); border-radius: var(--radius-md); font: 400 var(--type-ui-size)/var(--type-ui-lh) var(--font-body); }
+.sx-input::placeholder { color: var(--text-subtle); }
+.sx-input:hover, .sx-select:hover { border-color: var(--input-border-hover); }
+.sx-input:focus-visible, .sx-select:focus-visible { border-color: var(--input-border-focus); }
+.sx-input[aria-invalid='true'] { border-color: var(--danger-base); }
+
+/* Checkbox: navy fill with white check; toggle: navy track when on, yellow knob dot optional */
+.sx-checkbox { width: 18px; height: 18px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-strong); background: var(--input-bg); }
+.sx-checkbox[data-state='checked'] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.sx-toggle { width: 40px; height: 22px; border-radius: var(--radius-full); background: var(--gray-300); position: relative; }
+.sx-toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: var(--radius-full); background: #FFFFFF; box-shadow: var(--shadow-sm); transition: transform var(--duration-base) var(--ease-standard); }
+.sx-toggle[data-state='checked'] { background: var(--primary); }
+.sx-toggle[data-state='checked']::after { transform: translateX(18px); }
+
+/* Cards */
+.sx-card { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-6); }
+
+/* Tables */
+.sx-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--type-ui-size); }
+.sx-table thead th { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--surface); text-align: left; padding: var(--space-3) var(--space-4); font-size: var(--type-label-size); font-weight: 600; letter-spacing: var(--type-label-tracking); text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+.sx-table tbody td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); color: var(--text); }
+.sx-table tbody tr:nth-child(even) td { background: var(--surface-muted); }
+.sx-table tbody tr:hover td { background: var(--navy-50); }
+.dark .sx-table tbody tr:hover td { background: #1B2350; }
+
+/* Badges & stage pills */
+.sx-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-full); font: 600 0.75rem/1 var(--font-body); }
+.sx-badge::before { content: ''; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+.sx-badge--accent      { background: var(--accent); color: var(--accent-foreground); }
+.sx-stage--new         { background: var(--stage-new-bg);         color: var(--stage-new-text); }
+.sx-stage--contacted   { background: var(--stage-contacted-bg);   color: var(--stage-contacted-text); }
+.sx-stage--qualified   { background: var(--stage-qualified-bg);   color: var(--stage-qualified-text); }
+.sx-stage--proposal    { background: var(--stage-proposal-bg);    color: var(--stage-proposal-text); }
+.sx-stage--negotiation { background: var(--stage-negotiation-bg); color: var(--stage-negotiation-text); }
+.sx-stage--won         { background: var(--stage-won-bg);         color: var(--stage-won-text); }
+.sx-stage--lost        { background: var(--stage-lost-bg);        color: var(--stage-lost-text); }
+
+/* Tabs: navy text + yellow 2px underline on the active tab */
+.sx-tabs { display: flex; gap: var(--space-6); border-bottom: 1px solid var(--border); }
+.sx-tab { padding: var(--space-3) 0; font: 500 var(--type-ui-size)/var(--type-ui-lh) var(--font-body); color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.sx-tab:hover { color: var(--text); }
+.sx-tab[aria-selected='true'] { color: var(--heading); font-weight: 600; border-bottom-color: var(--accent); }
+
+/* Modals */
+.sx-overlay { position: fixed; inset: 0; z-index: var(--z-overlay); background: rgba(7, 11, 24, 0.55); backdrop-filter: blur(2px); }
+.sx-modal { position: fixed; z-index: var(--z-modal); background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); padding: var(--space-6); width: min(560px, calc(100vw - 32px)); }
+
+/* Toasts: white surface, 4px left bar in the semantic color */
+.sx-toast { z-index: var(--z-toast); background: var(--surface); color: var(--text); border: 1px solid var(--border-subtle); border-left: 4px solid var(--info-base); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: var(--space-3) var(--space-4); }
+.sx-toast--success { border-left-color: var(--success-base); }
+.sx-toast--warning { border-left-color: var(--warning-base); }
+.sx-toast--danger  { border-left-color: var(--danger-base); }
+
+/* Sidebar */
+.sx-sidebar { background: var(--sidebar-bg); color: var(--sidebar-text); width: 248px; z-index: var(--z-sidebar); border-right: 1px solid var(--sidebar-border); }
+.sx-nav-item { position: relative; display: flex; align-items: center; gap: var(--space-3); height: 40px; margin: 2px var(--space-3); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--sidebar-text-muted); font: 500 var(--type-ui-size)/1 var(--font-body); }
+.sx-nav-item:hover { background: var(--sidebar-hover-bg); color: var(--sidebar-text); }
+.sx-nav-item[aria-current='page'] { background: var(--sidebar-active-bg); color: var(--sidebar-active-text); font-weight: 600; }
+.sx-nav-item[aria-current='page']::before { content: ''; position: absolute; left: calc(-1 * var(--space-3)); top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sidebar-indicator); }
+.sx-nav-item[aria-current='page'] svg { color: var(--sidebar-indicator); }
+
+/* Top bar */
+.sx-topbar { height: 64px; background: var(--topbar-bg); border-bottom: 1px solid var(--topbar-border); z-index: var(--z-topbar); display: flex; align-items: center; padding: 0 var(--space-6); }
+
+/* Empty state */
+.sx-empty { display: grid; justify-items: center; text-align: center; gap: var(--space-3); padding: var(--space-16) var(--space-6); color: var(--text-muted); }
+.sx-empty__icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--heading); }
+
+/* Skeleton */
+.sx-skeleton { border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-shine) 50%, var(--skeleton-base) 100%); background-size: 200% 100%; animation: sx-shimmer 1.4s linear infinite; }
+@keyframes sx-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sx-skeleton { animation: none; } }
+
+/* Wordmark */
+.sx-wordmark { font-family: var(--font-heading); font-weight: 800; letter-spacing: 0.04em; color: var(--heading); }
+.sx-wordmark__crm { margin-left: 0.35em; font-weight: 600; letter-spacing: 0.12em; font-size: 0.62em; color: var(--accent-foreground); background: var(--accent); padding: 0.15em 0.45em; border-radius: var(--radius-sm); vertical-align: 0.2em; }
+.sx-sidebar .sx-wordmark { color: #FFFFFF; }

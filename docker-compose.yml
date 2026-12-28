@@ -1,0 +1,19 @@
+# Local PostgreSQL for SERPTRIX CRM (matches DATABASE_URL in .env.example)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: serptrix_crm_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: serptrix
+      POSTGRES_PASSWORD: serptrix_local
+      POSTGRES_DB: serptrix_crm
+    ports:
+      - "5440:5432"
+    volumes:
+      - serptrix_crm_pg:/var/lib/postgresql/data
+
+volumes:
+  serptrix_crm_pg:
+    external: false
+    name: serptrix_crm_pg

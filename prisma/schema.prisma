@@ -1,0 +1,657 @@
+// SERPTRIX CRM — Prisma schema (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── Enums ───────────────────────────
+
+enum Role {
+  ADMIN
+  SALES_MANAGER
+  SALES_EXECUTIVE
+  PROJECT_MANAGER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+/// Tone keys map to the design-system stage pill colors
+enum StageTone {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum TaskType {
+  FOLLOW_UP
+  CALL
+  EMAIL
+  MEETING
+  TODO
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum Recurrence {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum ActivityType {
+  CALL
+  EMAIL
+  WHATSAPP
+  MEETING
+  NOTE
+  STAGE_CHANGE
+  FILE
+  SYSTEM
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIAL
+  PAID
+  CANCELLED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CARD
+  PAYPAL
+  WISE
+  PAYONEER
+  CASH
+  OTHER
+}
+
+// ─────────────────────────── Team ───────────────────────────
+
+model User {
+  id                   String    @id @default(cuid())
+  name                 String
+  email                String    @unique
+  passwordHash         String
+  role                 Role      @default(SALES_EXECUTIVE)
+  title                String?
+  phone                String?
+  active               Boolean   @default(true)
+  managerId            String?
+  manager              User?     @relation("TeamManager", fields: [managerId], references: [id])
+  reports              User[]    @relation("TeamManager")
+  // Targets
+  dailyCallTarget      Int       @default(20)
+  dailyActivityTarget  Int       @default(30)
+  monthlyLeadTarget    Int       @default(60)
+  monthlyRevenueTarget Decimal   @default(0) @db.Decimal(14, 2)
+  // Notification settings
+  notifyLeadAssigned   Boolean   @default(true)
+  notifyTaskDue        Boolean   @default(true)
+  notifyDealWon        Boolean   @default(true)
+  notifyMentions       Boolean   @default(true)
+  notifyEmailDigest    Boolean   @default(false)
+  lastLoginAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  deletedAt            DateTime?
+
+  leads          Lead[]         @relation("LeadOwner")
+  companies      Company[]      @relation("CompanyOwner")
+  contacts       Contact[]      @relation("ContactOwner")
+  deals          Deal[]         @relation("DealOwner")
+  tasksAssigned  Task[]         @relation("TaskAssignee")
+  tasksCreated   Task[]         @relation("TaskCreator")
+  activities     Activity[]
+  proposals      Proposal[]
+  projects       Project[]      @relation("ProjectManager")
+  invoices       Invoice[]
+  payments       Payment[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+  savedViews     SavedView[]
+  attachments    Attachment[]
+
+  @@index([role])
+  @@index([managerId])
+}
+
+// ─────────────────────────── Settings ───────────────────────────
+
+model PipelineStage {
+  id          String    @id @default(cuid())
+  name        String
+  tone        StageTone
+  order       Int
+  probability Int       @default(10)
+  isWon       Boolean   @default(false)
+  isLost      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  leads Lead[]
+  deals Deal[]
+}
+
+model LeadSource {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  active    Boolean  @default(true)
+  order     Int      @default(0)
+  leads     Lead[]
+}
+
+model Service {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  description  String?
+  defaultPrice Decimal  @default(0) @db.Decimal(14, 2)
+  active       Boolean  @default(true)
+  order        Int      @default(0)
+
+  leads         Lead[]
+  deals         Deal[]
+  proposalItems ProposalItem[]
+}
+
+model Currency {
+  code      String  @id // USD, PKR, GBP, AED
+  name      String
+  symbol    String
+  rateToUsd Decimal @default(1) @db.Decimal(14, 6) // 1 unit of this currency in USD
+  active    Boolean @default(true)
+}
+
+/// Single-row company profile (id = 1)
+model CompanyProfile {
+  id              Int     @id @default(1)
+  name            String  @default("SERPTRIX")
+  tagline         String  @default("Digital Growth, Engineered.")
+  email           String?
+  phone           String?
+  website         String?
+  address         String?
+  taxNumber       String?
+  defaultCurrency String  @default("USD")
+  defaultTaxRate  Decimal @default(0) @db.Decimal(5, 2)
+  proposalPrefix  String  @default("QT")
+  invoicePrefix   String  @default("INV")
+  paymentTerms    String? @db.Text
+  bankDetails     String? @db.Text
+}
+
+model LostReason {
+  id     String @id @default(cuid())
+  name   String @unique
+  order  Int    @default(0)
+}
+
+// ─────────────────────────── Leads ───────────────────────────
+
+model Lead {
+  id             String    @id @default(cuid())
+  name           String
+  company        String?
+  email          String?
+  phone          String?
+  whatsapp       String?
+  country        String?
+  city           String?
+  sourceId       String?
+  source         LeadSource? @relation(fields: [sourceId], references: [id])
+  serviceId      String?
+  service        Service?  @relation(fields: [serviceId], references: [id])
+  budget         Decimal?  @db.Decimal(14, 2)
+  budgetCurrency String    @default("USD")
+  priority       Priority  @default(MEDIUM)
+  stageId        String
+  stage          PipelineStage @relation(fields: [stageId], references: [id])
+  stageChangedAt DateTime  @default(now())
+  lostReason     String?
+  lostNote       String?
+  ownerId        String?
+  owner          User?     @relation("LeadOwner", fields: [ownerId], references: [id])
+  tags           String[]  @default([])
+  notes          String?   @db.Text
+  convertedAt    DateTime?
+  companyId      String?   // client company created on conversion
+  clientCompany  Company?  @relation(fields: [companyId], references: [id])
+  contactId      String?
+  contact        Contact?  @relation(fields: [contactId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  deals       Deal[]
+  tasks       Task[]
+  activities  Activity[]
+  attachments Attachment[]
+  proposals   Proposal[]
+
+  @@index([ownerId])
+  @@index([stageId])
+  @@index([createdAt])
+  @@index([email])
+  @@index([phone])
+  @@index([deletedAt])
+}
+
+model SavedView {
+  id        String   @id @default(cuid())
+  name      String
+  module    String   @default("leads")
+  filters   Json
+  shared    Boolean  @default(false)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+// ─────────────────────────── Clients ───────────────────────────
+
+model Company {
+  id        String    @id @default(cuid())
+  name      String
+  industry  String?
+  website   String?
+  email     String?
+  phone     String?
+  country   String?
+  city      String?
+  address   String?
+  notes     String?   @db.Text
+  ownerId   String?
+  owner     User?     @relation("CompanyOwner", fields: [ownerId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  contacts    Contact[]
+  deals       Deal[]
+  projects    Project[]
+  proposals   Proposal[]
+  invoices    Invoice[]
+  activities  Activity[]
+  tasks       Task[]
+  leads       Lead[]
+  attachments Attachment[]
+
+  @@index([name])
+}
+
+model Contact {
+  id        String    @id @default(cuid())
+  firstName String
+  lastName  String?
+  email     String?
+  phone     String?
+  whatsapp  String?
+  jobTitle  String?
+  companyId String?
+  company   Company?  @relation(fields: [companyId], references: [id])
+  ownerId   String?
+  owner     User?     @relation("ContactOwner", fields: [ownerId], references: [id])
+  notes     String?   @db.Text
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  deals      Deal[]
+  activities Activity[]
+  tasks      Task[]
+  proposals  Proposal[]
+  leads      Lead[]
+}
+
+// ─────────────────────────── Deals ───────────────────────────
+
+model Deal {
+  id                String    @id @default(cuid())
+  title             String
+  value             Decimal   @db.Decimal(14, 2)
+  currency          String    @default("USD")
+  probability       Int       @default(20)
+  expectedCloseDate DateTime?
+  stageId           String
+  stage             PipelineStage @relation(fields: [stageId], references: [id])
+  lostReason        String?
+  lostNote          String?
+  serviceId         String?
+  service           Service?  @relation(fields: [serviceId], references: [id])
+  companyId         String?
+  company           Company?  @relation(fields: [companyId], references: [id])
+  contactId         String?
+  contact           Contact?  @relation(fields: [contactId], references: [id])
+  leadId            String?
+  lead              Lead?     @relation(fields: [leadId], references: [id])
+  ownerId           String?
+  owner             User?     @relation("DealOwner", fields: [ownerId], references: [id])
+  notes             String?   @db.Text
+  wonAt             DateTime?
+  closedAt          DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  tasks       Task[]
+  activities  Activity[]
+  proposals   Proposal[]
+  projects    Project[]
+  invoices    Invoice[]
+  attachments Attachment[]
+
+  @@index([ownerId])
+  @@index([stageId])
+}
+
+// ─────────────────────────── Tasks & activities ───────────────────────────
+
+model Task {
+  id            String     @id @default(cuid())
+  title         String
+  description   String?    @db.Text
+  type          TaskType   @default(FOLLOW_UP)
+  status        TaskStatus @default(TODO)
+  priority      Priority   @default(MEDIUM)
+  dueAt         DateTime
+  reminderAt    DateTime?
+  reminderSent  Boolean    @default(false)
+  recurrence    Recurrence @default(NONE)
+  recurrenceEnd DateTime?
+  completedAt   DateTime?
+  assigneeId    String?
+  assignee      User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdById   String?
+  createdBy     User?      @relation("TaskCreator", fields: [createdById], references: [id])
+  leadId        String?
+  lead          Lead?      @relation(fields: [leadId], references: [id])
+  dealId        String?
+  deal          Deal?      @relation(fields: [dealId], references: [id])
+  companyId     String?
+  company       Company?   @relation(fields: [companyId], references: [id])
+  contactId     String?
+  contact       Contact?   @relation(fields: [contactId], references: [id])
+  projectId     String?
+  project       Project?   @relation(fields: [projectId], references: [id])
+  milestoneId   String?
+  milestone     Milestone? @relation(fields: [milestoneId], references: [id])
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
+
+  @@index([assigneeId, dueAt])
+  @@index([leadId])
+  @@index([projectId])
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType
+  subject     String
+  body        String?      @db.Text
+  outcome     String?
+  nextStep    String?
+  durationMin Int?
+  occurredAt  DateTime     @default(now())
+  userId      String?
+  user        User?        @relation(fields: [userId], references: [id])
+  leadId      String?
+  lead        Lead?        @relation(fields: [leadId], references: [id])
+  dealId      String?
+  deal        Deal?        @relation(fields: [dealId], references: [id])
+  companyId   String?
+  company     Company?     @relation(fields: [companyId], references: [id])
+  contactId   String?
+  contact     Contact?     @relation(fields: [contactId], references: [id])
+  projectId   String?
+  project     Project?     @relation(fields: [projectId], references: [id])
+  createdAt   DateTime     @default(now())
+
+  @@index([userId, occurredAt])
+  @@index([leadId])
+  @@index([dealId])
+  @@index([companyId])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  fileName     String
+  mimeType     String
+  size         Int
+  storagePath  String
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id])
+  leadId       String?
+  lead         Lead?    @relation(fields: [leadId], references: [id])
+  dealId       String?
+  deal         Deal?    @relation(fields: [dealId], references: [id])
+  companyId    String?
+  company      Company? @relation(fields: [companyId], references: [id])
+  projectId    String?
+  project      Project? @relation(fields: [projectId], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+// ─────────────────────────── Proposals ───────────────────────────
+
+model Proposal {
+  id             String         @id @default(cuid())
+  number         String         @unique
+  title          String
+  status         ProposalStatus @default(DRAFT)
+  currency       String         @default("USD")
+  issueDate      DateTime       @default(now())
+  validUntil     DateTime?
+  discountType   DiscountType   @default(PERCENT)
+  discountValue  Decimal        @default(0) @db.Decimal(14, 2)
+  taxRate        Decimal        @default(0) @db.Decimal(5, 2)
+  subtotal       Decimal        @default(0) @db.Decimal(14, 2)
+  discountAmount Decimal        @default(0) @db.Decimal(14, 2)
+  taxAmount      Decimal        @default(0) @db.Decimal(14, 2)
+  total          Decimal        @default(0) @db.Decimal(14, 2)
+  notes          String?        @db.Text
+  terms          String?        @db.Text
+  sentAt         DateTime?
+  respondedAt    DateTime?
+  companyId      String?
+  company        Company?       @relation(fields: [companyId], references: [id])
+  contactId      String?
+  contact        Contact?       @relation(fields: [contactId], references: [id])
+  dealId         String?
+  deal           Deal?          @relation(fields: [dealId], references: [id])
+  leadId         String?
+  lead           Lead?          @relation(fields: [leadId], references: [id])
+  createdById    String?
+  createdBy      User?          @relation(fields: [createdById], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  deletedAt      DateTime?
+
+  items    ProposalItem[]
+  invoices Invoice[]
+}
+
+model ProposalItem {
+  id          String   @id @default(cuid())
+  proposalId  String
+  proposal    Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  serviceId   String?
+  service     Service? @relation(fields: [serviceId], references: [id])
+  description String
+  quantity    Decimal  @default(1) @db.Decimal(10, 2)
+  unitPrice   Decimal  @db.Decimal(14, 2)
+  amount      Decimal  @db.Decimal(14, 2)
+  order       Int      @default(0)
+}
+
+// ─────────────────────────── Projects ───────────────────────────
+
+model Project {
+  id          String        @id @default(cuid())
+  name        String
+  description String?       @db.Text
+  status      ProjectStatus @default(NOT_STARTED)
+  startDate   DateTime?
+  deadline    DateTime?
+  budget      Decimal?      @db.Decimal(14, 2)
+  currency    String        @default("USD")
+  companyId   String?
+  company     Company?      @relation(fields: [companyId], references: [id])
+  dealId      String?
+  deal        Deal?         @relation(fields: [dealId], references: [id])
+  managerId   String?
+  manager     User?         @relation("ProjectManager", fields: [managerId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  milestones  Milestone[]
+  tasks       Task[]
+  activities  Activity[]
+  invoices    Invoice[]
+  attachments Attachment[]
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  dueDate     DateTime?
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  order       Int       @default(0)
+  tasks       Task[]
+}
+
+// ─────────────────────────── Invoices ───────────────────────────
+
+model Invoice {
+  id             String        @id @default(cuid())
+  number         String        @unique
+  status         InvoiceStatus @default(DRAFT)
+  currency       String        @default("USD")
+  issueDate      DateTime      @default(now())
+  dueDate        DateTime
+  discountType   DiscountType  @default(PERCENT)
+  discountValue  Decimal       @default(0) @db.Decimal(14, 2)
+  taxRate        Decimal       @default(0) @db.Decimal(5, 2)
+  subtotal       Decimal       @default(0) @db.Decimal(14, 2)
+  discountAmount Decimal       @default(0) @db.Decimal(14, 2)
+  taxAmount      Decimal       @default(0) @db.Decimal(14, 2)
+  total          Decimal       @default(0) @db.Decimal(14, 2)
+  amountPaid     Decimal       @default(0) @db.Decimal(14, 2)
+  notes          String?       @db.Text
+  companyId      String?
+  company        Company?      @relation(fields: [companyId], references: [id])
+  proposalId     String?
+  proposal       Proposal?     @relation(fields: [proposalId], references: [id])
+  projectId      String?
+  project        Project?      @relation(fields: [projectId], references: [id])
+  dealId         String?
+  deal           Deal?         @relation(fields: [dealId], references: [id])
+  createdById    String?
+  createdBy      User?         @relation(fields: [createdById], references: [id])
+  sentAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  items    InvoiceItem[]
+  payments Payment[]
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @default(1) @db.Decimal(10, 2)
+  unitPrice   Decimal @db.Decimal(14, 2)
+  amount      Decimal @db.Decimal(14, 2)
+  order       Int     @default(0)
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  invoiceId    String
+  invoice      Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount       Decimal       @db.Decimal(14, 2)
+  method       PaymentMethod @default(BANK_TRANSFER)
+  paidAt       DateTime      @default(now())
+  reference    String?
+  note         String?
+  recordedById String?
+  recordedBy   User?         @relation(fields: [recordedById], references: [id])
+  createdAt    DateTime      @default(now())
+}
+
+// ─────────────────────────── Global ───────────────────────────
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String   // CREATE, UPDATE, DELETE, RESTORE, LOGIN, ASSIGN, IMPORT, CONVERT, EXPORT
+  entity    String   // Lead, Deal, Company, ...
+  entityId  String?
+  summary   String
+  changes   Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
