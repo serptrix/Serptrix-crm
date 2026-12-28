@@ -457,7 +457,7 @@ model Attachment {
   fileName     String
   mimeType     String
   size         Int
-  storagePath  String
+  storagePath  String?  // only for files saved to UPLOAD_DIR before contents moved into the database
   uploadedById String?
   uploadedBy   User?    @relation(fields: [uploadedById], references: [id])
   leadId       String?
@@ -469,6 +469,15 @@ model Attachment {
   projectId    String?
   project      Project? @relation(fields: [projectId], references: [id])
   createdAt    DateTime @default(now())
+
+  content AttachmentContent?
+}
+
+/// Kept apart from Attachment so listing files never loads their bytes
+model AttachmentContent {
+  attachmentId String     @id
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  data         Bytes
 }
 
 // ─────────────────────────── Proposals ───────────────────────────

@@ -4,6 +4,7 @@ import { faker } from "@faker-js/faker";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto";
 import { addDays, addHours, setHours, setMinutes, startOfDay, subDays } from "date-fns";
+import { CURRENCIES, LOST_REASONS, SERVICES, SOURCES, STAGES } from "./defaults";
 
 const prisma = new PrismaClient();
 faker.seed(20261221);
@@ -38,29 +39,7 @@ const COUNTRIES: { country: string; cities: string[]; dial: string; currency: st
 
 const INDUSTRIES = ["E-commerce", "Real Estate", "Healthcare", "Education", "Restaurants", "Logistics", "Legal", "SaaS", "Travel", "Fitness", "Construction", "Fashion", "Automotive", "Finance"];
 
-const SERVICES = [
-  { name: "Web Development", price: 2500, desc: "Custom websites, WordPress, Shopify and headless builds" },
-  { name: "SEO", price: 800, desc: "Technical, on-page and off-page SEO retainers" },
-  { name: "Social Media Marketing", price: 600, desc: "Content, community and paid social management" },
-  { name: "PPC Advertising", price: 700, desc: "Google Ads and Meta Ads campaign management" },
-  { name: "App Development", price: 9000, desc: "iOS, Android and cross-platform apps" },
-  { name: "Custom Software", price: 15000, desc: "Bespoke business software, CRMs, portals and integrations" },
-  { name: "Branding", price: 1500, desc: "Logo, identity and brand guidelines" },
-];
-
-const SOURCES = ["Website", "Facebook Ads", "Google Ads", "LinkedIn", "Upwork", "Fiverr", "Referral", "Cold Call", "Cold Email", "Other"];
-const LOST_REASONS = ["Budget too low", "Chose a competitor", "No response", "Timing not right", "Not a good fit", "Went in-house", "Other"];
 const TAGS = ["hot", "returning", "enterprise", "startup", "retainer", "urgent", "agency", "e-commerce", "local", "international"];
-
-const STAGES = [
-  { name: "New", tone: "NEW", probability: 10 },
-  { name: "Contacted", tone: "CONTACTED", probability: 20 },
-  { name: "Qualified", tone: "QUALIFIED", probability: 40 },
-  { name: "Proposal Sent", tone: "PROPOSAL", probability: 60 },
-  { name: "Negotiation", tone: "NEGOTIATION", probability: 80 },
-  { name: "Won", tone: "WON", probability: 100, isWon: true },
-  { name: "Lost", tone: "LOST", probability: 0, isLost: true },
-] as const;
 
 const CALL_SUBJECTS = ["Discovery call", "Intro call", "Follow-up call", "Requirement call", "Pricing discussion", "Check-in call"];
 const EMAIL_SUBJECTS = ["Sent company profile", "Shared portfolio links", "Sent proposal", "Followed up on proposal", "Shared case study", "Sent meeting summary"];
@@ -78,7 +57,14 @@ function phoneFor(dial: string) {
   return `${dial} ${faker.string.numeric(3)} ${faker.string.numeric(3)} ${faker.string.numeric(4)}`;
 }
 
+/** The seed wipes every table and creates logins with a published password, so it only runs on a local database. */
+function assertLocalDatabase() {
+  const host = new URL(process.env.DATABASE_URL ?? "").hostname;
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) throw new Error("The demo seed only runs on a local database.");
+}
+
 async function main() {
+  assertLocalDatabase();
   console.log("Clearing existing data…");
   await prisma.$transaction([
     prisma.notification.deleteMany(),
@@ -110,12 +96,7 @@ async function main() {
 
   // ── Settings ──
   await prisma.currency.createMany({
-    data: [
-      { code: "USD", name: "US Dollar", symbol: "$", rateToUsd: 1 },
-      { code: "PKR", name: "Pakistani Rupee", symbol: "Rs", rateToUsd: 0.00357 },
-      { code: "GBP", name: "British Pound", symbol: "£", rateToUsd: 1.27 },
-      { code: "AED", name: "UAE Dirham", symbol: "AED", rateToUsd: 0.2723 },
-    ],
+    data: CURRENCIES,
   });
   const rate: Record<string, number> = { USD: 1, PKR: 0.00357, GBP: 1.27, AED: 0.2723 };
   const fromUsd = (usd: number, cur: string) => (cur === "PKR" ? round(usd / rate.PKR, 5000) : cur === "USD" ? round(usd) : round(usd / rate[cur], 50));

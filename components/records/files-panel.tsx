@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { api } from "@/lib/client";
+import { MAX_FILE_BYTES, MAX_FILE_MB } from "@/lib/files";
 import { ago } from "@/lib/utils";
 
 export type FileItem = { id: string; fileName: string; size: number; mimeType: string; createdAt: Date; uploadedBy: { name: string } | null };
@@ -24,6 +25,10 @@ export function FilesPanel({ files, links }: { files: FileItem[]; links: { leadI
     setBusy(true);
     let ok = 0;
     for (const file of Array.from(list)) {
+      if (file.size > MAX_FILE_BYTES) {
+        toast.error(`${file.name} is larger than ${MAX_FILE_MB} MB.`);
+        continue;
+      }
       const fd = new FormData();
       fd.append("file", file);
       Object.entries(links).forEach(([k, v]) => v && fd.append(k, v));
@@ -39,7 +44,7 @@ export function FilesPanel({ files, links }: { files: FileItem[]; links: { leadI
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-small text-text-muted">Proposals, briefs, contracts, screenshots. Up to 15 MB each.</p>
+        <p className="text-small text-text-muted">Proposals, briefs, contracts, screenshots. Up to {MAX_FILE_MB} MB each.</p>
         <Button variant="secondary" size="sm" onClick={() => input.current?.click()} loading={busy}>
           <Upload /> Upload
         </Button>
