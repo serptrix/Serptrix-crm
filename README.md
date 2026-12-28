@@ -39,6 +39,8 @@ To wipe the database and reseed from scratch: `npm run db:reset` (runs all migra
 
 ## Demo logins
 
+These exist only in the local demo data. The seed refuses to run on any other database.
+
 All demo accounts use the password **`Serptrix@123`**.
 
 | Role | Email | What they see |
@@ -55,7 +57,27 @@ All demo accounts use the password **`Serptrix@123`**.
 | `DATABASE_URL` | PostgreSQL connection string |
 | `NEXTAUTH_URL` | Public URL of the app (http://localhost:3002 locally) |
 | `NEXTAUTH_SECRET` | Secret used to sign session tokens |
-| `UPLOAD_DIR` | Folder for uploaded files on leads, deals, companies and projects (default `uploads`) |
+| `APP_TIMEZONE` | Optional. Time zone for "today", due times and reports, e.g. `Asia/Karachi` (the default on Vercel) |
+| `UPLOAD_DIR` | Optional. Folder holding files uploaded before file contents moved into the database (default `uploads`) |
+
+## Going live on Vercel + Neon
+
+1. In Vercel, import this repository. The build settings come from `vercel.json`.
+2. Add three environment variables, then deploy:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | The connection string from the Neon dashboard, pooled or direct |
+| `ADMIN_EMAIL` | Email for the first admin login |
+| `ADMIN_PASSWORD` | A new password of at least 10 characters |
+
+Each production deployment runs `scripts/setup-production.ts` before the build: it applies pending migrations and, on the first run only, creates the default settings and the admin. There is no demo data. Sign in, add the other users under **Team**, then delete `ADMIN_PASSWORD` from Vercel. Preview deployments never change the database.
+
+Notes:
+
+- `NEXTAUTH_URL` and `NEXTAUTH_SECRET` aren't needed on Vercel. Without `NEXTAUTH_SECRET`, the session key is derived from `DATABASE_URL`, so changing the database password signs everyone out.
+- Uploaded files are stored in the database, up to 4 MB each, because Vercel has no permanent disk and limits request size.
+- On the Hobby plan, Vercel deploys a private repository only when the commit author is the owner of the Vercel account.
 
 ## Modules
 
