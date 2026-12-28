@@ -77,3 +77,6 @@ export const PROJECT_STATUS_LABELS = {
   COMPLETED: "Completed",
   CANCELLED: "Cancelled",
 } as const;
+
+/** Error code NextAuth passes to the login form when sign-in is paused after repeated failures */
+export const TOO_MANY_ATTEMPTS = "TooManyAttempts";

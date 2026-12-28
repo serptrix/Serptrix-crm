@@ -19,7 +19,8 @@ import { TasksPanel } from "@/components/records/tasks-panel";
 import { contactName, fmtDate, money } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const c = await prisma.contact.findUnique({ where: { id: (await params).id }, select: { firstName: true, lastName: true } });
+  const user = await requirePage("contacts");
+  const c = await prisma.contact.findFirst({ where: { AND: [contactScope(user), { id: (await params).id }] }, select: { firstName: true, lastName: true } });
   return { title: c ? contactName(c) : "Contact" };
 }
 

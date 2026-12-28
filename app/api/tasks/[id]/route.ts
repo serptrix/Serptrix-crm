@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { body, notFound, route } from "@/lib/api";
+import { body, forbidden, notFound, route } from "@/lib/api";
 import { taskSchema } from "@/lib/validators";
 import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notify";
+import { canDo } from "@/lib/rbac";
+import { assertLinksVisible } from "@/lib/related";
 import { taskScope } from "@/lib/scope";
 import { spawnNextOccurrence } from "@/lib/tasks-server";
 import type { CurrentUser } from "@/lib/session";
@@ -23,6 +25,12 @@ const patchSchema = z.union([
 export const PATCH = route({ module: "tasks" }, async ({ user, req, params }) => {
   const before = await findTask(user, params.id);
   const data = await body(req, patchSchema);
+  if ("title" in data) {
+    // Only links being changed: a task may sit on a record its assignee can't open
+    const changed = (k: "leadId" | "dealId" | "companyId" | "contactId" | "projectId") => (data[k] !== before[k] ? data[k] : null);
+    await assertLinksVisible(user, { leadId: changed("leadId"), dealId: changed("dealId"), companyId: changed("companyId"), contactId: changed("contactId"), projectId: changed("projectId") });
+    if (data.assigneeId && data.assigneeId !== before.assigneeId && data.assigneeId !== user.id && !canDo(user.role, "assign") && user.role !== "PROJECT_MANAGER") throw forbidden("You can't reassign tasks to other people.");
+  }
   const completing = "status" in data && data.status === "DONE" && before.status !== "DONE";
   const reopening = "status" in data && data.status !== "DONE" && before.status === "DONE";
   const task = await prisma.task.update({
