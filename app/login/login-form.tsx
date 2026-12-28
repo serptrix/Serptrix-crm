@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/shared/field";
+import { TOO_MANY_ATTEMPTS } from "@/lib/constants";
 
 const schema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -34,12 +35,16 @@ export function LoginForm() {
     setError(null);
     const res = await signIn("credentials", { ...values, redirect: false });
     if (!res || res.error) {
-      setError("That email and password don't match an active account.");
+      setError(
+        res?.error === TOO_MANY_ATTEMPTS
+          ? "Too many failed attempts. Wait 15 minutes and try again."
+          : "That email and password don't match an active account.",
+      );
       return;
     }
     toast.success("Signed in");
     const next = params.get("callbackUrl");
-    router.replace(next && next.startsWith("/") ? next : "/dashboard");
+    router.replace(next && /^\/(?![/\\])/.test(next) ? next : "/dashboard");
     router.refresh();
   });
 

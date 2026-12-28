@@ -18,7 +18,8 @@ import { InvoiceActions, RemovePaymentButton } from "@/components/invoices/invoi
 import { fmtDate, fmtDateTime, money } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const i = await prisma.invoice.findUnique({ where: { id: (await params).id }, select: { number: true } });
+  const user = await requirePage("invoices");
+  const i = await prisma.invoice.findFirst({ where: { AND: [invoiceScope(user), { id: (await params).id }] }, select: { number: true } });
   return { title: i ? `Invoice ${i.number}` : "Invoice" };
 }
 

@@ -25,7 +25,8 @@ import { FilesPanel } from "@/components/records/files-panel";
 import { contactName, fmtDate, money, toInputDate } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const d = await prisma.deal.findUnique({ where: { id: (await params).id }, select: { title: true } });
+  const user = await requirePage("deals");
+  const d = await prisma.deal.findFirst({ where: { AND: [dealScope(user), { id: (await params).id }] }, select: { title: true } });
   return { title: d?.title ?? "Deal" };
 }
 

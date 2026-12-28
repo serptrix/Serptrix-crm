@@ -15,7 +15,8 @@ import { Timeline } from "@/components/records/timeline";
 import { contactName, fmtDate, fmtDateTime, money } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const p = await prisma.proposal.findUnique({ where: { id: (await params).id }, select: { number: true } });
+  const user = await requirePage("proposals");
+  const p = await prisma.proposal.findFirst({ where: { AND: [proposalScope(user), { id: (await params).id }] }, select: { number: true } });
   return { title: p ? `Proposal ${p.number}` : "Proposal" };
 }
 
